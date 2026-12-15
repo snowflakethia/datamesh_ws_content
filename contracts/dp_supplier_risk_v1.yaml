@@ -1,0 +1,75 @@
+contract_version: "1.0"
+
+product:
+  name: DP_SUPPLIER_RISK_V1
+  title: "Supplier Risk v1"
+  object: WS_DM_RISK.GOLD.DP_SUPPLIER_RISK_V1
+  status: PUBLISHED
+
+business_purpose: >
+  A risk score and category for every supplier, predicted by the graph neural network from
+  supplier links, trade flows and regional risk, so teams can prioritise supplier risk consistently.
+
+ownership:
+  domain: RISK
+  owner_role: WS_RISK_PROVIDER
+  steward_contact: RISK_DATA_STEWARD
+  support_email: risk-data-steward@example.com
+
+semantics: >
+  RISK_SCORE runs from 0 (low) to 1 (high). RISK_CATEGORY bands the score into LOW, MEDIUM, HIGH
+  and CRITICAL. HIGH or CRITICAL suppliers are the ones Finance treats as exposed.
+
+granularity:
+  grain: "One row per supplier"
+  primary_key: [VENDOR_ID]
+
+schema:
+  - name: VENDOR_ID
+    type: VARCHAR
+    description: "Supplier number (SAP LIFNR). Primary key. Join key to Procurement products."
+  - name: RISK_SCORE
+    type: NUMBER(6,4)
+    description: "GNN supplier risk score, 0 (low) to 1 (high)."
+  - name: RISK_CATEGORY
+    type: VARCHAR
+    description: "LOW, MEDIUM, HIGH or CRITICAL, derived from RISK_SCORE."
+  - name: CONFIDENCE
+    type: NUMBER(4,2)
+    description: "Model confidence in the score, 0 to 1."
+  - name: MODEL_VERSION
+    type: VARCHAR
+    description: "Version of the GNN model that produced the score."
+  - name: CALCULATED_AT
+    type: TIMESTAMP_NTZ
+    description: "When the score was calculated."
+
+quality:
+  schedule: "5 MINUTE"
+  measured_on: WS_DM_RISK.GOLD.SUPPLIER_RISK
+  checks:
+    - name: one_score_per_supplier
+      function: SNOWFLAKE.CORE.DUPLICATE_COUNT
+      columns: [VENDOR_ID]
+      expectation: "VALUE = 0"
+    - name: every_supplier_is_rated
+      function: SNOWFLAKE.CORE.NULL_COUNT
+      columns: [RISK_CATEGORY]
+      expectation: "VALUE = 0"
+
+freshness:
+  target_lag: "1 day"
+  production_commitment: "Daily, after each model scoring run"
+
+governance:
+  discoverable_by: "All internal accounts"
+  access_granted_to: [WS_RISK_PROVIDER, WS_PROCUREMENT_PROVIDER]
+  access_by_request: [WS_FINANCE_CONSUMER]
+  restricted_information: "Model embeddings and contributing factors stay in the Risk bronze layer."
+  sap_usage_rights: "Not SAP data. Model output owned by Risk Intelligence."
+
+consumption:
+  channel: "Organisational listing DP_SUPPLIER_RISK_V1 (Internal Marketplace)"
+  uniform_listing_locator: "ORGDATACLOUD$INTERNAL$DP_SUPPLIER_RISK_V1"
+  example_query: "SELECT RISK_CATEGORY, COUNT(*) AS SUPPLIERS FROM ORGDATACLOUD$INTERNAL$DP_SUPPLIER_RISK_V1.GOLD.DP_SUPPLIER_RISK_V1 GROUP BY RISK_CATEGORY"
+  joins_with: [DP_SUPPLIER_MASTER_V1, DP_OPEN_PURCHASE_ORDERS_V1]

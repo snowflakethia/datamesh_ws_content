@@ -1,0 +1,90 @@
+contract_version: "1.0"
+
+product:
+  name: DP_OPEN_PURCHASE_ORDERS_V1
+  title: "Open Purchase Orders v1"
+  object: WS_DM_PROCUREMENT.GOLD.DP_OPEN_PURCHASE_ORDERS_V1
+  status: PUBLISHED
+
+business_purpose: >
+  Shows every purchase order that is still open, with its value and promised delivery date,
+  so other teams can measure committed spend and supply exposure without reading SAP tables.
+
+ownership:
+  domain: PROCUREMENT
+  owner_role: WS_PROCUREMENT_PROVIDER
+  steward_contact: PROCUREMENT_DATA_STEWARD
+  support_email: procurement-data-steward@example.com
+
+semantics: >
+  An order is open when its SAP status is OPEN (not yet delivered and closed). ORDER_VALUE is
+  QUANTITY x UNIT_PRICE in illustrative monetary units; the snapshot has no currency field.
+  This product counts OPEN orders only, unlike the legacy report VW_SUPPLIER_RISK, which counts all orders.
+
+granularity:
+  grain: "One row per open SAP purchase order"
+  primary_key: [PO_ID]
+
+schema:
+  - name: PO_ID
+    type: VARCHAR
+    description: "Purchase order number (SAP EBELN). Primary key."
+  - name: VENDOR_ID
+    type: VARCHAR
+    description: "Supplier number (SAP LIFNR). Join key to DP_SUPPLIER_MASTER_V1 and DP_SUPPLIER_RISK_V1."
+  - name: MATERIAL_ID
+    type: VARCHAR
+    description: "Material number (SAP MATNR)."
+  - name: QUANTITY
+    type: NUMBER(12,0)
+    description: "Ordered quantity in the order unit."
+  - name: UNIT_PRICE
+    type: NUMBER(18,2)
+    description: "Net price per unit. Illustrative monetary units (the SAP snapshot has no currency)."
+  - name: ORDER_VALUE
+    type: NUMBER(18,2)
+    description: "QUANTITY x UNIT_PRICE, rounded to 2 decimals. The measure for exposure."
+  - name: ORDER_DATE
+    type: DATE
+    description: "Date the order was placed."
+  - name: DELIVERY_DATE
+    type: DATE
+    description: "Promised delivery date."
+  - name: STATUS
+    type: VARCHAR
+    description: "Always OPEN in this product."
+
+quality:
+  schedule: "5 MINUTE"
+  measured_on: WS_DM_PROCUREMENT.GOLD.OPEN_PURCHASE_ORDERS
+  checks:
+    - name: every_order_has_a_supplier
+      function: SNOWFLAKE.CORE.NULL_COUNT
+      columns: [VENDOR_ID]
+      expectation: "VALUE = 0"
+    - name: po_id_is_unique
+      function: SNOWFLAKE.CORE.DUPLICATE_COUNT
+      columns: [PO_ID]
+      expectation: "VALUE = 0"
+    - name: lead_time_within_policy
+      function: WS_DM_GOVERNANCE.QUALITY.LEAD_TIME_OVER_60_DAYS
+      columns: [ORDER_DATE, DELIVERY_DATE]
+      expectation: "VALUE = 0"
+      note: "Known to fail: 14 open orders exceed the 60-day policy. Reported to consumers, not hidden."
+
+freshness:
+  target_lag: "1 day"
+  production_commitment: "Daily, after the SAP BDC data product refresh"
+
+governance:
+  discoverable_by: "All internal accounts"
+  access_granted_to: [WS_PROCUREMENT_PROVIDER]
+  access_by_request: [WS_FINANCE_CONSUMER]
+  restricted_information: "None beyond SAP usage rights. Prices are commercially sensitive; share externally only with approval."
+  sap_usage_rights: "Sourced from the SAP BDC purchase order data product. Check the SAP agreement and BDC Connect usage rights before sharing outside the organisation."
+
+consumption:
+  channel: "Organisational listing DP_OPEN_PURCHASE_ORDERS_V1 (Internal Marketplace)"
+  uniform_listing_locator: "ORGDATACLOUD$INTERNAL$DP_OPEN_PURCHASE_ORDERS_V1"
+  example_query: "SELECT VENDOR_ID, COUNT(*) AS OPEN_ORDERS, SUM(ORDER_VALUE) AS OPEN_VALUE FROM ORGDATACLOUD$INTERNAL$DP_OPEN_PURCHASE_ORDERS_V1.GOLD.DP_OPEN_PURCHASE_ORDERS_V1 GROUP BY VENDOR_ID ORDER BY OPEN_VALUE DESC"
+  joins_with: [DP_SUPPLIER_MASTER_V1, DP_SUPPLIER_RISK_V1]

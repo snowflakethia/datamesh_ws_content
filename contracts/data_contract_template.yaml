@@ -1,0 +1,64 @@
+# =============================================================================
+# Data contract template - enterprise standard (owned by Data Governance)
+# =============================================================================
+# One YAML file per data product, kept next to the product's code.
+# Answers the eight questions every owner must answer before publishing:
+#   business purpose, ownership, semantics, granularity, quality, freshness,
+#   governance (discovery and access), consumption.
+# Fields marked (Horizon) are also recorded in Snowflake, and
+# WS_DM_GOVERNANCE.STANDARDS.CHECK_PRODUCT checks that they are there.
+# =============================================================================
+contract_version: "1.0"
+
+product:
+  name: DP_<NAME>_V<n>                 # (Horizon) secure view name; the version is part of the name
+  title: "<Human readable title>"      # listing title
+  object: <DATABASE>.<SCHEMA>.DP_<NAME>_V<n>
+  status: CANDIDATE                    # (Horizon) tag PRODUCT_STATUS: CANDIDATE | PUBLISHED | DEPRECATED
+
+business_purpose: >                    # 1. What business problem does it address?
+  <One or two sentences a business user understands.>
+
+ownership:                             # 2. Who is accountable for it?
+  domain: <PROCUREMENT | RISK | FINANCE>   # (Horizon) tag DATA_DOMAIN
+  owner_role: <WS_..._PROVIDER>            # (Horizon) tag DATA_OWNER
+  steward_contact: <CONTACT_NAME>          # (Horizon) contact, purpose STEWARD
+  support_email: <address>                 # listing support and approver contact
+
+semantics: >                           # 3. What do its business terms and measures mean?
+  <Plain text only in Part 1. Part 2 turns this into a semantic view.>
+
+granularity:                           # 4. What does each record represent?
+  grain: "One row per <thing>"         # (Horizon) must appear in the view comment
+  primary_key: [<COLUMN>]
+
+schema:                                # data dictionary; (Horizon) one column comment each
+  - name: <COLUMN>
+    type: <TYPE>
+    description: "<meaning, unit, source field>"
+
+quality:                               # 5. How does the owner validate correctness and completeness?
+  schedule: "5 MINUTE"                 # DATA_METRIC_SCHEDULE on the measured object
+  measured_on: <DATABASE>.<SCHEMA>.<GOLD_TABLE or the product view>
+  checks:                              # (Horizon) data metric functions with expectations
+    - name: <expectation_name>
+      function: <SNOWFLAKE.CORE.NULL_COUNT | ... | WS_DM_GOVERNANCE.QUALITY.<CHECK>>
+      columns: [<COLUMN>]
+      expectation: "VALUE = 0"
+
+freshness:                             # 6. How frequently is it updated?
+  target_lag: "1 day"                  # dynamic table TARGET_LAG
+  production_commitment: "<e.g. daily by 06:00 local time>"
+
+governance:                            # 7. Who can discover it and who can access it?
+  discoverable_by: "<all internal accounts | named roles>"
+  access_granted_to: [<ROLE>]          # automatic access
+  access_by_request: [<ROLE>]          # request and approve in Snowflake
+  restricted_information: "<what is withheld, and why>"
+  sap_usage_rights: "<applies if any source is SAP BDC data>"
+
+consumption:                           # 8. How can another team use it?
+  channel: "Organisational listing <NAME> (Internal Marketplace)"
+  uniform_listing_locator: "ORGDATACLOUD$INTERNAL$DP_<NAME>_V<n>"
+  example_query: "SELECT ... FROM ORGDATACLOUD$INTERNAL$DP_<NAME>_V<n>.<SCHEMA>.DP_<NAME>_V<n> ..."
+  joins_with: [<OTHER PRODUCT>]

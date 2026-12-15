@@ -11,6 +11,7 @@
 --   Domains WS_DM_PROCUREMENT, WS_DM_RISK, WS_DM_FINANCE, WS_DM_GOVERNANCE
 --   Silver  conformed views, private to each domain
 --   Gold    3 dynamic tables: SUPPLIER_MASTER, OPEN_PURCHASE_ORDERS, SUPPLIER_RISK
+--   Platform the quality library, the product standard check and the publishing helper
 --
 -- CHECKPOINT 1 (result of the LAST statement): a readiness table in which every
 -- row is PASS, ending with  R00 OVERALL  11/11 PASS.
@@ -32,6 +33,8 @@ EXECUTE IMMEDIATE FROM @WS_DM_ADMIN.GIT.DATAMESH_WS_CONTENT/branches/main/sql/se
 EXECUTE IMMEDIATE FROM @WS_DM_ADMIN.GIT.DATAMESH_WS_CONTENT/branches/main/sql/setup/40_domains_silver_gold.sql;
 EXECUTE IMMEDIATE FROM @WS_DM_ADMIN.GIT.DATAMESH_WS_CONTENT/branches/main/sql/setup/50_governance_standards.sql;
 EXECUTE IMMEDIATE FROM @WS_DM_ADMIN.GIT.DATAMESH_WS_CONTENT/branches/main/sql/setup/60_boundary_probe.sql;
+EXECUTE IMMEDIATE FROM @WS_DM_ADMIN.GIT.DATAMESH_WS_CONTENT/branches/main/sql/setup/70_quality_library.sql;
+EXECUTE IMMEDIATE FROM @WS_DM_ADMIN.GIT.DATAMESH_WS_CONTENT/branches/main/sql/setup/80_product_standard.sql;
 
 -- CHECKPOINT 1
 EXECUTE IMMEDIATE FROM @WS_DM_ADMIN.GIT.DATAMESH_WS_CONTENT/branches/main/sql/validation/readiness_check.sql;

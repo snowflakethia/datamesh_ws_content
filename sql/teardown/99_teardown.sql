@@ -61,7 +61,24 @@ EXCEPTION
 END;
 $$;
 
--- 3. Workshop databases, warehouse, roles and Git integration
+-- 3. Any other WS_DM_ database (for example the Marketplace database mounted in Lab 4)
+EXECUTE IMMEDIATE $$
+DECLARE
+  dropped VARCHAR DEFAULT '';
+BEGIN
+  SHOW DATABASES LIKE 'WS_DM_%';
+  LET dbs RESULTSET := (SELECT "name" AS N FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()))
+                        WHERE "name" NOT IN ('WS_DM_ADMIN', 'WS_DM_FINANCE', 'WS_DM_RISK', 'WS_DM_PROCUREMENT', 'WS_DM_EXTERNAL', 'WS_DM_GOVERNANCE'));
+  LET c CURSOR FOR dbs;
+  FOR r IN c DO
+    EXECUTE IMMEDIATE 'DROP DATABASE IF EXISTS "' || r.N || '"';
+    dropped := dropped || r.N || '; ';
+  END FOR;
+  RETURN 'Other workshop databases dropped: ' || IFF(dropped = '', 'none', dropped);
+END;
+$$;
+
+-- 4. Workshop databases, warehouse, roles and Git integration
 DROP DATABASE IF EXISTS WS_DM_FINANCE;
 DROP DATABASE IF EXISTS WS_DM_RISK;
 DROP DATABASE IF EXISTS WS_DM_PROCUREMENT;
@@ -76,7 +93,7 @@ DROP ROLE IF EXISTS WS_DATA_GOVERNOR;
 DROP ROLE IF EXISTS WS_DM_ADMIN_ROLE;
 DROP INTEGRATION IF EXISTS WS_DM_GIT_API_INTEGRATION;
 
--- 4. What is left (every count must be 0). The Git workspace in Snowsight is
+-- 5. What is left (every count must be 0). The Git workspace in Snowsight is
 --    personal: remove it by hand (Workspaces > datamesh_ws_content > ... > Delete).
 SHOW DATABASES LIKE 'WS_DM_%';
 SELECT 'databases' AS OBJECT_TYPE, COUNT(*) AS REMAINING FROM TABLE(RESULT_SCAN(LAST_QUERY_ID()));

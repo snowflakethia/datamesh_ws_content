@@ -17,16 +17,20 @@ Follow [docs/PREWORK_GUIDE.md](docs/PREWORK_GUIDE.md) (about 30 to 60 minutes, b
 
 ## Labs
 
-| Lab | Topic | Guide |
-| --- | --- | --- |
-| 0 | Readiness check and tour of the domain foundation | [labs/lab0_readiness_and_foundation.md](labs/lab0_readiness_and_foundation.md) |
-| 1 | Data as a Product | to follow |
-| 2 | Internal Sharing | to follow |
-| 3 | Internal Marketplace | to follow |
-| Optional | External Sharing (main to partner account) | to follow |
-| 4 | Snowflake Marketplace and Consumer Hub | to follow |
-| 5 | Federated Governance with Horizon Catalog | to follow |
-| 6 | Self-Service Data Platform with Cortex Code | to follow |
+| Lab | Topic | Guide | Solution |
+| --- | --- | --- | --- |
+| 0 | Readiness check and tour of the domain foundation | [labs/lab0_readiness_and_foundation.md](labs/lab0_readiness_and_foundation.md) | `sql/validation/readiness_check.sql` |
+| 1 | Data as a Product | [labs/lab1_data_as_a_product.md](labs/lab1_data_as_a_product.md) | `labs/lab1_solution.sql` |
+| 2 | Internal Sharing | [labs/lab2_internal_sharing.md](labs/lab2_internal_sharing.md) | `labs/lab2_solution.sql` |
+| 3 | Internal Marketplace | [labs/lab3_internal_marketplace.md](labs/lab3_internal_marketplace.md) | `labs/lab3_solution.sql` |
+| Optional | External Sharing (main to partner account) | [labs/lab_optional_external_sharing.md](labs/lab_optional_external_sharing.md) | `labs/lab_optional_external_sharing_solution.sql` |
+| 4 | Snowflake Marketplace and Consumer Hub | [labs/lab4_marketplace_consumer_hub.md](labs/lab4_marketplace_consumer_hub.md) | in the guide |
+| 5 | Federated Governance with Horizon Catalog | [labs/lab5_federated_governance.md](labs/lab5_federated_governance.md) | in the guide |
+| 6 | Self-Service Data Platform with Cortex Code | [labs/lab6_cortex_code_data_product.md](labs/lab6_cortex_code_data_product.md) | `labs/lab6_solution.sql` |
+
+Check your progress at any time with `sql/validation/lab_progress_check.sql` (one row per lab: TODO, PASS or FAIL).
+
+The one-page takeaway is [docs/DECISION_CHEAT_SHEET.md](docs/DECISION_CHEAT_SHEET.md). If something goes wrong, see [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
 ## Repository layout
 
@@ -34,10 +38,12 @@ Follow [docs/PREWORK_GUIDE.md](docs/PREWORK_GUIDE.md) (about 30 to 60 minutes, b
 | --- | --- |
 | `snowsight/` | The scripts you run: `00_bootstrap.sql`, `01_setup.sql`, `02_setup_partner.sql`, `99_remove_setup.sql` |
 | `sql/setup/` | Setup steps called by `01_setup.sql`: roles, databases, data load, silver views, gold dynamic tables, standards |
-| `sql/validation/` | Readiness check |
+| `sql/validation/` | Readiness check and lab progress check |
+| `sql/listings/` | Organisational listing definitions, generated from the contracts |
 | `sql/teardown/` | Removal scripts for the main and partner accounts |
 | `data/` | SAP BDC snapshot and external data (10 CSV files, 867 rows; checksums in `data/manifest.csv`) |
-| `labs/`, `docs/`, `contracts/` | Lab guides, the pre-work guide and data contracts |
+| `contracts/` | Data contract template and the four product contracts |
+| `labs/`, `docs/` | Lab guides and solutions; pre-work guide, cheat sheet, troubleshooting |
 
 ## Clean-up
 

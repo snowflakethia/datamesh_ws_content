@@ -1,0 +1,75 @@
+contract_version: "1.0"
+
+product:
+  name: DP_SUPPLIER_MASTER_V1
+  title: "Supplier Master v1"
+  object: WS_DM_PROCUREMENT.GOLD.DP_SUPPLIER_MASTER_V1
+  status: PUBLISHED
+
+business_purpose: >
+  The trusted list of suppliers with country, tier and financial health, so every team uses the
+  same supplier names and identifiers.
+
+ownership:
+  domain: PROCUREMENT
+  owner_role: WS_PROCUREMENT_PROVIDER
+  steward_contact: PROCUREMENT_DATA_STEWARD
+  support_email: procurement-data-steward@example.com
+
+semantics: >
+  A supplier is an SAP vendor (LIFNR). TIER 1 is a direct supplier. FINANCIAL_HEALTH_SCORE runs
+  from 0 (weak) to 1 (strong) and comes from the SAP vendor master.
+
+granularity:
+  grain: "One row per supplier"
+  primary_key: [VENDOR_ID]
+
+schema:
+  - name: VENDOR_ID
+    type: VARCHAR
+    description: "Supplier number (SAP LIFNR). Primary key."
+  - name: VENDOR_NAME
+    type: VARCHAR
+    description: "Supplier legal name."
+  - name: COUNTRY_CODE
+    type: VARCHAR
+    description: "ISO 3166 alpha-3 country of the supplier."
+  - name: CITY
+    type: VARCHAR
+    description: "Supplier city."
+  - name: TIER
+    type: NUMBER(2,0)
+    description: "Supply chain tier (1 = direct supplier)."
+  - name: FINANCIAL_HEALTH_SCORE
+    type: NUMBER(5,2)
+    description: "Financial health score, 0 (weak) to 1 (strong)."
+
+quality:
+  schedule: "5 MINUTE"
+  measured_on: WS_DM_PROCUREMENT.GOLD.SUPPLIER_MASTER
+  checks:
+    - name: vendor_id_is_unique
+      function: SNOWFLAKE.CORE.DUPLICATE_COUNT
+      columns: [VENDOR_ID]
+      expectation: "VALUE = 0"
+    - name: every_supplier_has_a_country
+      function: SNOWFLAKE.CORE.NULL_COUNT
+      columns: [COUNTRY_CODE]
+      expectation: "VALUE = 0"
+
+freshness:
+  target_lag: "1 day"
+  production_commitment: "Daily, after the SAP BDC data product refresh"
+
+governance:
+  discoverable_by: "All internal accounts"
+  access_granted_to: [WS_PROCUREMENT_PROVIDER, WS_RISK_PROVIDER]
+  access_by_request: [WS_FINANCE_CONSUMER]
+  restricted_information: "Supplier telephone numbers are withheld (they stay in the Procurement silver layer)."
+  sap_usage_rights: "Sourced from the SAP BDC vendor data product. Check the SAP agreement and BDC Connect usage rights before sharing outside the organisation."
+
+consumption:
+  channel: "Organisational listing DP_SUPPLIER_MASTER_V1 (Internal Marketplace)"
+  uniform_listing_locator: "ORGDATACLOUD$INTERNAL$DP_SUPPLIER_MASTER_V1"
+  example_query: "SELECT COUNTRY_CODE, COUNT(*) AS SUPPLIERS FROM ORGDATACLOUD$INTERNAL$DP_SUPPLIER_MASTER_V1.GOLD.DP_SUPPLIER_MASTER_V1 GROUP BY COUNTRY_CODE ORDER BY SUPPLIERS DESC"
+  joins_with: [DP_OPEN_PURCHASE_ORDERS_V1, DP_SUPPLIER_RISK_V1]

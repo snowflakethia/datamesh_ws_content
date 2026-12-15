@@ -1,0 +1,82 @@
+contract_version: "1.0"
+
+product:
+  name: DP_FINANCIAL_EXPOSURE_V1
+  title: "Financial Exposure v1"
+  object: WS_DM_FINANCE.GOLD.DP_FINANCIAL_EXPOSURE_V1
+  status: PUBLISHED
+
+business_purpose: >
+  How much open purchase order value sits with each supplier, and how much of it is exposed to
+  HIGH or CRITICAL risk suppliers, so Finance and Operations can plan for supply disruption.
+
+ownership:
+  domain: FINANCE
+  owner_role: WS_FINANCE_CONSUMER
+  steward_contact: FINANCE_DATA_STEWARD
+  support_email: finance-data-steward@example.com
+
+semantics: >
+  Exposure is the open order value with suppliers rated HIGH or CRITICAL. SHARE_OF_OPEN_VALUE_PCT is
+  the supplier's open order value divided by all open order value. Only OPEN orders count, so the
+  total differs from the legacy report VW_SUPPLIER_RISK, which counts all orders (the Part 2 problem).
+
+granularity:
+  grain: "One row per supplier with open purchase orders"
+  primary_key: [VENDOR_ID]
+
+schema:
+  - name: VENDOR_ID
+    type: VARCHAR
+    description: "Supplier number (SAP LIFNR), from DP_OPEN_PURCHASE_ORDERS_V1. Primary key."
+  - name: VENDOR_NAME
+    type: VARCHAR
+    description: "Supplier name, from DP_SUPPLIER_MASTER_V1."
+  - name: COUNTRY_CODE
+    type: VARCHAR
+    description: "Supplier country, from DP_SUPPLIER_MASTER_V1."
+  - name: RISK_CATEGORY
+    type: VARCHAR
+    description: "Supplier risk category, from DP_SUPPLIER_RISK_V1."
+  - name: IS_HIGH_RISK
+    type: BOOLEAN
+    description: "TRUE when RISK_CATEGORY is HIGH or CRITICAL."
+  - name: OPEN_ORDERS
+    type: NUMBER
+    description: "Number of open purchase orders with the supplier."
+  - name: OPEN_ORDER_VALUE
+    type: NUMBER(18,2)
+    description: "Sum of ORDER_VALUE of the supplier's open orders."
+  - name: SHARE_OF_OPEN_VALUE_PCT
+    type: NUMBER(6,2)
+    description: "OPEN_ORDER_VALUE as a percentage of all open order value."
+
+quality:
+  schedule: "5 MINUTE"
+  measured_on: WS_DM_FINANCE.GOLD.DP_FINANCIAL_EXPOSURE_V1
+  checks:
+    - name: one_row_per_supplier
+      function: SNOWFLAKE.CORE.DUPLICATE_COUNT
+      columns: [VENDOR_ID]
+      expectation: "VALUE = 0"
+    - name: every_supplier_is_rated
+      function: SNOWFLAKE.CORE.NULL_COUNT
+      columns: [RISK_CATEGORY]
+      expectation: "VALUE = 0"
+
+freshness:
+  target_lag: "Live: a secure view over the three source products, as fresh as they are"
+  production_commitment: "Daily, after the source products refresh"
+
+governance:
+  discoverable_by: "All internal accounts"
+  access_granted_to: [WS_FINANCE_CONSUMER, WS_DATA_GOVERNOR]
+  access_by_request: [WS_PROCUREMENT_PROVIDER, WS_RISK_PROVIDER]
+  restricted_information: "No individual order lines, only totals per supplier."
+  sap_usage_rights: "Derived from SAP BDC data products (vendors, purchase orders). Internal use only unless SAP usage rights allow redistribution."
+
+consumption:
+  channel: "Organisational listing DP_FINANCIAL_EXPOSURE_V1 (Internal Marketplace)"
+  uniform_listing_locator: "ORGDATACLOUD$INTERNAL$DP_FINANCIAL_EXPOSURE_V1"
+  example_query: "SELECT ROUND(100 * SUM(IFF(IS_HIGH_RISK, OPEN_ORDER_VALUE, 0)) / SUM(OPEN_ORDER_VALUE), 2) AS EXPOSURE_PCT FROM ORGDATACLOUD$INTERNAL$DP_FINANCIAL_EXPOSURE_V1.GOLD.DP_FINANCIAL_EXPOSURE_V1"
+  joins_with: [DP_SUPPLIER_MASTER_V1]
