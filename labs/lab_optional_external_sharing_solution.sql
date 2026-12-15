@@ -49,4 +49,6 @@ SELECT "name", "state", "global_name", "distribution" FROM TABLE(RESULT_SCAN(LAS
 
 -- ===== PART C: MAIN account - stop sharing ===================================
 -- USE ROLE WS_PROCUREMENT_PROVIDER;
--- ALTER LISTING DP_OPEN_PURCHASE_ORDERS_V1_PARTNER UNPUBLISH;   -- the partner loses access
+-- ALTER LISTING DP_OPEN_PURCHASE_ORDERS_V1_PARTNER UNPUBLISH;   -- stops NEW consumers only; the partner still has access
+-- DROP LISTING DP_OPEN_PURCHASE_ORDERS_V1_PARTNER;              -- existing consumers lose access
+--   (same effect: REVOKE SELECT ... FROM SHARE, or remove the account from the listing targets)

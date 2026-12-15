@@ -33,6 +33,7 @@ Known limits and fixes, collected while testing the workshop in trial accounts (
 | Lab 6: CoCo not visible | AI features not enabled in the account | Your instructor demonstrates Lab 6; run `labs/lab6_solution.sql` to get the same result |
 | Lab 6: CoCo output differs from the reference | Generated SQL varies between runs | Fine if `CHECK_PRODUCT` is `COMPLIANT` and the checklist passes; otherwise run `labs/lab6_solution.sql` |
 | Optional lab: the partner does not see the listing | Wrong identifier, or the accounts are in different regions | Use `ORGNAME.ACCOUNTNAME` from row `P04`; check row `P03` matches the main account region |
+| Optional lab: the partner can still query after `UNPUBLISH` | Unpublishing stops new consumers only | `DROP LISTING`, revoke the view from the share, or remove the account from the listing targets |
 
 ## Removing the workshop
 

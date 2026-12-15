@@ -55,10 +55,16 @@ The partner sees exactly the secure view: no dynamic table, no silver, no SAP ta
 
 ```sql
 USE ROLE WS_PROCUREMENT_PROVIDER;
-ALTER LISTING DP_OPEN_PURCHASE_ORDERS_V1_PARTNER UNPUBLISH;
+ALTER LISTING DP_OPEN_PURCHASE_ORDERS_V1_PARTNER UNPUBLISH;   -- no NEW consumer can get it
 ```
 
-Run the partner query again: it now fails. The provider stays in control after sharing.
+Run the partner query again: **it still works**. Unpublishing only stops new consumers; a partner who already mounted the product keeps access. To cut off an existing consumer, remove them from the listing or drop it:
+
+```sql
+DROP LISTING DP_OPEN_PURCHASE_ORDERS_V1_PARTNER;              -- existing consumers lose access
+```
+
+Run the partner query once more. **Expected:** `Shared database is no longer available for use`. (Revoking the view from the share, or removing the account from the listing targets, has the same effect.) The provider stays in control after sharing, but "unpublish" is not "revoke".
 
 **Progress check:** row `LX` of `sql/validation/lab_progress_check.sql` shows **PASS** while the listing is published.
 
@@ -66,6 +72,6 @@ Run the partner query again: it now fails. The provider stays in control after s
 
 > ### SAP example: a supplier portal, without the portal
 >
-> Today a manufacturer often sends open orders to logistics partners as nightly files or through a supplier portal fed from SAP. With a private listing the partner queries the live product, the provider decides which columns it sees, and revoking access is one statement.
+> Today a manufacturer often sends open orders to logistics partners as nightly files or through a supplier portal fed from SAP. With a private listing the partner queries the live product, the provider decides which columns it sees, and revoking access is one statement (`DROP LISTING`, or removing the partner from the targets; unpublishing alone only stops new consumers).
 >
 > What does not change is the legal question: purchase orders are SAP-sourced and commercially sensitive. Check the SAP agreement before sharing; if the partner only needs to know *which deliveries are at risk*, consider sharing an aggregate product, or a clean room, instead of order lines.
