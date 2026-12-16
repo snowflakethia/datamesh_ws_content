@@ -1,0 +1,6 @@
+name: cfo_dashboard
+channels:
+  - snowflake
+dependencies:
+  - streamlit=1.52.0
+  - pandas
