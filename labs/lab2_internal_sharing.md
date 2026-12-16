@@ -52,7 +52,7 @@ In the Git workspace, open each file and select **Run All**. The files switch to
 ## Part D: Look at it as the provider (5 minutes)
 
 1. In Snowsight, switch your role to **WS_PROCUREMENT_PROVIDER**.
-2. Go to **Data sharing**, then **Internal sharing**, then the **Listings** tab. Your two listings are there, **Published**.
+2. Go to **Data sharing**, then **Internal sharing**, then the **Listings** tab. Your two listings are there with status **Live**.
 3. Open **Open Purchase Orders v1**. Check the description, the data dictionary (the column comments from Lab 1), the usage example and **Who can access**.
 4. Open the **Requests** tab. It is empty for now; Finance's requests arrive here in Lab 3.
 

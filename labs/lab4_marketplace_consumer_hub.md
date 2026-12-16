@@ -27,7 +27,7 @@ This lab only discovers and mounts an external product. The 13.33% checkpoint do
 1. Switch your role to **ACCOUNTADMIN**.
 2. Go to **Marketplace**, then **Snowflake Marketplace**. Search for **Snowflake Curated Data (Free)** (provider: Snowflake Curated Data Products).
 3. Read the listing as you read Finance's: provider, description, data dictionary, usage examples, terms. It is free and needs no approval.
-4. Select **Get**. In the dialog, open **Options**, set the database name to **`WS_DM_MKT_PUBLIC_DATA`** (the `WS_DM_` prefix lets the workshop remove it at the end), and grant access to **WS_RISK_PROVIDER**. Select **Get** again.
+4. Select **Get** (if the database is already installed, the button reads **Open** instead). In the dialog, open **Options**, set the database name to **`WS_DM_MKT_PUBLIC_DATA`** (the `WS_DM_` prefix lets the workshop remove it at the end), and grant access to **WS_RISK_PROVIDER**. Select **Get** again.
 
 SQL equivalent (if the Get button is not available):
 
